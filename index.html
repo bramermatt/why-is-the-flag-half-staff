@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Why Is My Flag Half-Staff Today?</title>
+    <meta
+      name="description"
+      content="Location-aware half-staff dashboard with live notices, a yearly calendar, and calendar export links."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <nav class="topbar">
+          <a class="brand" href="#top">Half-Staff Signal</a>
+          <div class="topbar-links">
+            <a href="#today">Today</a>
+            <a href="#calendar">Calendar</a>
+            <a href="#guide">What Is Half-Staff?</a>
+          </div>
+        </nav>
+
+        <div class="hero-copy" id="top">
+          <p class="eyebrow">United States Flag Status</p>
+          <h1>Why is my flag half-staff today?</h1>
+          <p class="lede">
+            Check live half-staff notices for your location or the full USA,
+            browse the recurring federal schedule, and export the calendar to
+            Apple Calendar, Outlook, or Google Calendar import.
+          </p>
+        </div>
+      </header>
+
+      <main>
+        <section class="panel control-panel" id="today">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Choose Your Scope</p>
+              <h2>Live status</h2>
+            </div>
+            <button id="detect-location" class="button button-primary">
+              Use my location
+            </button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="scope-switch" role="radiogroup" aria-label="View scope">
+              <button
+                id="scope-local"
+                class="scope-pill active"
+                type="button"
+                data-scope="local"
+                aria-pressed="true"
+              >
+                Your location
+              </button>
+              <button
+                id="scope-national"
+                class="scope-pill"
+                type="button"
+                data-scope="national"
+                aria-pressed="false"
+              >
+                All USA
+              </button>
+            </div>
+
+            <label class="field">
+              <span>State or territory</span>
+              <select id="state-select" aria-label="Select state or territory"></select>
+            </label>
+
+            <label class="field">
+              <span>Calendar year</span>
+              <select id="year-select" aria-label="Select calendar year"></select>
+            </label>
+          </div>
+
+          <div class="status-grid">
+            <article class="status-card status-card-primary">
+              <p class="status-label" id="status-scope-label">Your location</p>
+              <h3 id="status-title">Checking today’s half-staff guidance...</h3>
+              <p id="status-date-line" class="status-date-line"></p>
+              <p id="status-summary" class="status-summary"></p>
+              <div class="status-meta">
+                <span id="detected-location">Location not detected yet</span>
+                <span id="active-source">Source: recurring federal observances + live notice API</span>
+              </div>
+            </article>
+
+            <article class="status-card status-card-secondary">
+              <p class="status-label">Live notice feed</p>
+              <div id="live-notice" class="live-notice">
+                <p class="muted">
+                  Loading the active half-staff notice feed for the selected
+                  scope.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" id="calendar">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Yearly View</p>
+              <h2>Half-staff calendar</h2>
+            </div>
+            <div class="calendar-actions">
+              <button id="download-ics" class="button button-primary" type="button">
+                Download .ics
+              </button>
+              <button id="download-google-ics" class="button button-secondary" type="button">
+                Google import file
+              </button>
+            </div>
+          </div>
+
+          <p class="calendar-intro" id="calendar-intro">
+            Nationwide recurring observances are shown below. Temporary
+            presidential and gubernatorial orders can happen at any time, so the
+            live notice feed above should be treated as the current source of
+            truth for today.
+          </p>
+
+          <div class="legend" aria-label="Calendar legend">
+            <span><i class="dot dot-federal"></i> Federal recurring observance</span>
+            <span><i class="dot dot-location"></i> Location-aware live coverage</span>
+            <span><i class="dot dot-today"></i> Today</span>
+          </div>
+
+          <div id="calendar-grid" class="calendar-grid" aria-live="polite"></div>
+
+          <div id="day-detail" class="day-detail" aria-live="polite">
+            <div class="day-detail-copy">
+              <p class="status-label">Selected day</p>
+              <h3 id="day-detail-title">Click a day to see why the flag is half-staff.</h3>
+              <p id="day-detail-summary" class="muted">
+                Days with observances will show the reason here, along with quick add-to-calendar actions.
+              </p>
+            </div>
+            <div class="day-detail-controls">
+              <div id="day-detail-actions" class="event-actions"></div>
+              <button id="back-to-calendar" class="button button-secondary" type="button">
+                Back to calendar
+              </button>
+            </div>
+          </div>
+
+          <div class="event-list-wrap">
+            <div class="event-list-heading">
+              <h3>Events in the selected year</h3>
+              <p id="event-list-subtitle"></p>
+            </div>
+            <div id="event-list" class="event-list"></div>
+          </div>
+        </section>
+
+        <section class="panel guide-panel" id="guide">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Guide</p>
+              <h2>What is half-staff?</h2>
+            </div>
+          </div>
+
+          <div class="guide-grid">
+            <article>
+              <h3>Meaning</h3>
+              <p>
+                Flying the U.S. flag at half-staff is a sign of mourning,
+                remembrance, or respect after a death or tragedy. Federal and
+                state leaders can issue half-staff orders, and some observances
+                happen every year on the same date.
+              </p>
+            </article>
+
+            <article>
+              <h3>Who decides?</h3>
+              <p>
+                The President can order half-staff nationwide. Governors can
+                order half-staff for their states or territories. That is why
+                your local result may differ from the nationwide view.
+              </p>
+            </article>
+
+            <article>
+              <h3>How long does it last?</h3>
+              <p>
+                Some orders last one day, while others run through the day of
+                interment or for a longer memorial period. Memorial Day is a
+                special case: the flag is traditionally half-staff until noon,
+                then raised to full staff.
+              </p>
+            </article>
+
+            <article>
+              <h3>How to use this app</h3>
+              <p>
+                Use your location for state-aware notices, switch to All USA for
+                nationwide status, then export the recurring schedule as an ICS
+                file for Apple Calendar or Google Calendar import.
+              </p>
+            </article>
+
+            <article>
+              <h3>History of Half-Staff</h3>
+              <p>
+                The practice of lowering flags as a visible sign of grief is
+                centuries old and is often associated with naval mourning
+                customs. In the United States, half-staff observance evolved
+                into a formal civic and military tradition, with rules later
+                reflected in federal law, presidential proclamations, and flag
+                etiquette guidance.
+              </p>
+            </article>
+
+            <article>
+              <h3>History of Flags</h3>
+              <p>
+                Flags began as battlefield, maritime, and royal symbols long
+                before they became national emblems. Over time they developed
+                into tools for identity, ceremony, and public memory, which is
+                why changes in flag position, including half-staff, carry such
+                strong meaning.
+              </p>
+            </article>
+          </div>
+
+          <div class="resource-panel">
+            <div class="resource-copy">
+              <p class="eyebrow">Further Reading</p>
+              <h3>History, etiquette, books, and official references</h3>
+              <p class="muted">
+                If you want to go deeper, these links are a good next step for
+                flag history, U.S. flag protocol, and book discovery.
+              </p>
+            </div>
+
+            <div class="resource-links">
+              <a
+                class="resource-link"
+                href="https://www.usa.gov/flag"
+                target="_blank"
+                rel="noreferrer"
+              >
+                U.S. flag rules and etiquette
+              </a>
+              <a
+                class="resource-link"
+                href="https://www.archives.gov/founding-docs/flag-act-june-14-1777"
+                target="_blank"
+                rel="noreferrer"
+              >
+                National Archives: Flag Act of 1777
+              </a>
+              <a
+                class="resource-link"
+                href="https://www.va.gov/opa/publications/celebrate/halfstaff.pdf"
+                target="_blank"
+                rel="noreferrer"
+              >
+                VA guide to displaying the flag at half-staff
+              </a>
+              <a
+                class="resource-link"
+                href="https://www.loc.gov/search/?in=all&q=American+flag+history"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Library of Congress: flag history
+              </a>
+              <a
+                class="resource-link"
+                href="https://openlibrary.org/search?q=American+flag+history"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open Library: books on flag history
+              </a>
+              <a
+                class="resource-link"
+                href="https://openlibrary.org/search?q=flag+etiquette"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open Library: books on flag etiquette
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
